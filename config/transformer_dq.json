@@ -1,0 +1,562 @@
+{
+  "erp_suppliers": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "updated_at": "timestamp"
+      },
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {
+        "primary_contact_email": "silver.mask_contact_email"
+      }
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-SUP-001",
+        "rule_name": "valid_supplier_id",
+        "layer": "SILVER",
+        "sql_expression": "supplier_id IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-SUP-002",
+        "rule_name": "valid_reliability_range",
+        "layer": "SILVER",
+        "sql_expression": "reliability_baseline BETWEEN 0.0 AND 1.0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_locations": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {},
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-LOC-001",
+        "rule_name": "valid_location_id",
+        "layer": "SILVER",
+        "sql_expression": "location_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-LOC-002",
+        "rule_name": "valid_location_type",
+        "layer": "SILVER",
+        "sql_expression": "location_type IN ('RETAIL_STORE', 'REGIONAL_DC', 'COLD_HUB')",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_products_skus": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {},
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-SKU-001",
+        "rule_name": "valid_sku_id",
+        "layer": "SILVER",
+        "sql_expression": "sku_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-SKU-002",
+        "rule_name": "valid_sku_price_margin",
+        "layer": "SILVER",
+        "sql_expression": "unit_price_usd >= unit_cost_usd AND unit_cost_usd > 0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_carriers": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {},
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-CAR-001",
+        "rule_name": "valid_carrier_id",
+        "layer": "SILVER",
+        "sql_expression": "carrier_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-CAR-002",
+        "rule_name": "valid_on_time_rate",
+        "layer": "SILVER",
+        "sql_expression": "base_on_time_rate BETWEEN 0.0 AND 1.0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_supplier_skus": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {},
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-SSK-001",
+        "rule_name": "valid_sourcing_keys",
+        "layer": "SILVER",
+        "sql_expression": "sourcing_id IS NOT NULL AND supplier_id IS NOT NULL AND sku_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-SSK-002",
+        "rule_name": "positive_min_order_qty",
+        "layer": "SILVER",
+        "sql_expression": "min_order_qty > 0 AND contract_unit_cost_usd > 0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_purchase_orders": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "created_ts": "timestamp",
+        "promised_delivery_ts": "timestamp"
+      },
+      "derived_columns": {
+        "promised_lead_days": "ROUND(TIMESTAMPDIFF(HOUR, created_ts, promised_delivery_ts) / 24.0, 1)"
+      },
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-PO-001",
+        "rule_name": "valid_po_id",
+        "layer": "SILVER",
+        "sql_expression": "po_id IS NOT NULL AND supplier_id IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-PO-002",
+        "rule_name": "valid_promised_after_created",
+        "layer": "SILVER",
+        "sql_expression": "promised_delivery_ts >= created_ts",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_purchase_order_lines": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {},
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-POL-001",
+        "rule_name": "valid_po_line_keys",
+        "layer": "SILVER",
+        "sql_expression": "po_line_id IS NOT NULL AND po_id IS NOT NULL AND sku_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-POL-002",
+        "rule_name": "positive_ordered_qty",
+        "layer": "SILVER",
+        "sql_expression": "ordered_qty > 0 AND line_total_usd >= 0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_shipments": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "shipped_ts": "timestamp",
+        "eta_ts": "timestamp",
+        "actual_arrival_ts": "try_timestamp"
+      },
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-SHP-001",
+        "rule_name": "valid_shipment_id",
+        "layer": "SILVER",
+        "sql_expression": "shipment_id IS NOT NULL AND po_id IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-SHP-002",
+        "rule_name": "valid_eta_after_shipped",
+        "layer": "SILVER",
+        "sql_expression": "eta_ts >= shipped_ts",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_goods_receipts": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "received_ts": "timestamp"
+      },
+      "derived_columns": {
+        "total_inspected_qty": "accepted_qty + damaged_rejected_qty + shortage_qty"
+      },
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-GRN-001",
+        "rule_name": "valid_grn_id",
+        "layer": "SILVER",
+        "sql_expression": "grn_id IS NOT NULL AND shipment_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-GRN-002",
+        "rule_name": "non_negative_grn_qtys",
+        "layer": "SILVER",
+        "sql_expression": "accepted_qty >= 0 AND damaged_rejected_qty >= 0 AND shortage_qty >= 0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_store_inventory_snapshots": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "snapshot_date": "date"
+      },
+      "derived_columns": {
+        "atp_days_of_cover": "ROUND(available_to_promise_qty / GREATEST(daily_demand_avg, 1), 2)"
+      },
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-INV-001",
+        "rule_name": "valid_inventory_keys",
+        "layer": "SILVER",
+        "sql_expression": "snapshot_date IS NOT NULL AND location_id IS NOT NULL AND sku_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-INV-002",
+        "rule_name": "non_negative_on_hand",
+        "layer": "SILVER",
+        "sql_expression": "on_hand_qty >= 0 AND allocated_qty >= 0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_transfer_orders": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "created_ts": "timestamp"
+      },
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-TRF-001",
+        "rule_name": "valid_transfer_id",
+        "layer": "SILVER",
+        "sql_expression": "transfer_id IS NOT NULL AND source_dc_id != destination_store_id",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-TRF-002",
+        "rule_name": "positive_transfer_qty",
+        "layer": "SILVER",
+        "sql_expression": "transfer_qty > 0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_customers": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "signup_date": "date"
+      },
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {
+        "email": "silver.mask_contact_email"
+      }
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-CUST-001",
+        "rule_name": "valid_customer_id",
+        "layer": "SILVER",
+        "sql_expression": "customer_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-CUST-002",
+        "rule_name": "valid_loyalty_tier",
+        "layer": "SILVER",
+        "sql_expression": "loyalty_tier IN ('BRONZE', 'SILVER', 'GOLD', 'VIP')",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_customer_orders": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {
+        "order_ts": "timestamp",
+        "promised_ready_ts": "timestamp"
+      },
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-CORD-001",
+        "rule_name": "valid_customer_order_id",
+        "layer": "SILVER",
+        "sql_expression": "customer_order_id IS NOT NULL AND customer_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-CORD-002",
+        "rule_name": "non_negative_order_total",
+        "layer": "SILVER",
+        "sql_expression": "order_total_usd >= 0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "erp_customer_order_lines": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {},
+      "derived_columns": {},
+      "select_exclude_cols": ["_rescued_data"],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-COL-001",
+        "rule_name": "valid_order_line_keys",
+        "layer": "SILVER",
+        "sql_expression": "order_line_id IS NOT NULL AND customer_order_id IS NOT NULL AND sku_id IS NOT NULL",
+        "on_violation": "DROP",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-COL-002",
+        "rule_name": "positive_line_qty",
+        "layer": "SILVER",
+        "sql_expression": "qty > 0 AND discount_pct BETWEEN 0 AND 100",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "telemetry_stream": {
+    "transformations": {
+      "json_extract_paths": {
+        "event_id": "raw_payload:event_id::string",
+        "event_ts": "raw_payload:event_ts::string",
+        "shipment_id": "raw_payload:shipment_id::string",
+        "po_id": "raw_payload:po_id::string",
+        "carrier_id": "raw_payload:carrier_id::string",
+        "event_type": "raw_payload:event_type::string",
+        "lat": "raw_payload:gps.lat::double",
+        "lon": "raw_payload:gps.lon::double",
+        "speed_kmh": "raw_payload:gps.speed_kmh::double",
+        "temp_c": "raw_payload:environment.temp_c::double",
+        "humidity_pct": "raw_payload:environment.humidity_pct::double",
+        "shock_g": "raw_payload:environment.shock_g::double",
+        "door_open_flag": "raw_payload:environment.door_open_flag::boolean",
+        "weather_severity": "raw_payload:risk_signals.weather_severity::string",
+        "port_congestion_idx": "raw_payload:risk_signals.port_congestion_idx::double",
+        "customs_delay_hours": "raw_payload:risk_signals.customs_delay_hours::int"
+      },
+      "cast_columns": {
+        "event_ts": "try_timestamp"
+      },
+      "derived_columns": {},
+      "select_exclude_cols": [],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-TEL-001",
+        "rule_name": "valid_event_id",
+        "layer": "SILVER",
+        "sql_expression": "event_id IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-TEL-002",
+        "rule_name": "valid_shipment_id",
+        "layer": "SILVER",
+        "sql_expression": "shipment_id IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-TEL-003",
+        "rule_name": "valid_po_id",
+        "layer": "SILVER",
+        "sql_expression": "po_id IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-TEL-004",
+        "rule_name": "valid_temp_range",
+        "layer": "SILVER",
+        "sql_expression": "temp_c BETWEEN -40.0 AND 60.0",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-TEL-005",
+        "rule_name": "valid_humidity",
+        "layer": "SILVER",
+        "sql_expression": "humidity_pct BETWEEN 0.0 AND 100.0",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      }
+    ]
+  },
+  "pos_events_stream": {
+    "transformations": {
+      "json_extract_paths": {
+        "event_id": "raw_payload:event_id::string",
+        "event_ts": "raw_payload:event_ts::string",
+        "location_id": "raw_payload:location_id::string",
+        "sku_id": "raw_payload:sku_id::string",
+        "customer_id": "raw_payload:customer_id::string",
+        "channel": "raw_payload:channel::string",
+        "delta_qty": "raw_payload:delta_qty::int",
+        "aisle": "raw_payload:shelf_sensor.aisle::string",
+        "low_stock_alert": "raw_payload:shelf_sensor.low_stock_alert::boolean",
+        "est_hours_to_empty": "raw_payload:shelf_sensor.est_hours_to_empty::double"
+      },
+      "cast_columns": {
+        "event_ts": "try_timestamp"
+      },
+      "derived_columns": {},
+      "select_exclude_cols": [],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-POS-001",
+        "rule_name": "valid_pos_event",
+        "layer": "SILVER",
+        "sql_expression": "event_id IS NOT NULL AND location_id IS NOT NULL AND sku_id IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
+      },
+      {
+        "rule_id": "DQ-POS-002",
+        "rule_name": "valid_est_hours_to_empty",
+        "layer": "SILVER",
+        "sql_expression": "est_hours_to_empty IS NULL OR est_hours_to_empty >= 0.0",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  },
+  "documents": {
+    "transformations": {
+      "json_extract_paths": {},
+      "cast_columns": {},
+      "derived_columns": {
+        "full_text": "concat_ws('\n', transform(parsed_doc:document:elements::array<variant>, e -> e:content::string))",
+        "doc_type": "CASE WHEN doc_id LIKE 'supplier_sla_%' THEN 'SUPPLIER_SLA' WHEN doc_id LIKE 'bol_inspection_%' THEN 'BOL_INSPECTION' WHEN doc_id LIKE 'sop_%' THEN 'OPERATIONS_SOP' ELSE 'OTHER' END",
+        "supplier_id": "CASE WHEN doc_id LIKE 'supplier_sla_%' THEN regexp_extract(doc_id, 'supplier_sla_(SUP-\\\\d+)', 1) END",
+        "shipment_id": "CASE WHEN doc_id LIKE 'bol_inspection_%' THEN regexp_extract(doc_id, 'bol_inspection_(?:\\\\d{4}-\\\\d{2}-\\\\d{2}_)?(SHP-\\\\d+)', 1) END"
+      },
+      "ai_extract_fields": ["max_temp_c", "late_penalty_pct", "max_delay_hours"],
+      "select_exclude_cols": [],
+      "filter_condition": null,
+      "pii_columns": {}
+    },
+    "qa_rules": [
+      {
+        "rule_id": "DQ-DOC-001",
+        "rule_name": "valid_parsed_text",
+        "layer": "SILVER",
+        "sql_expression": "full_text IS NOT NULL AND length(full_text) > 20",
+        "on_violation": "WARN",
+        "is_active": true
+      }
+    ]
+  }
+}

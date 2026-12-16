@@ -1,0 +1,45 @@
+bundle:
+  name: supply-chain-control-tower
+
+variables:
+  catalog:
+    description: Target Unity Catalog name
+    default: sc_control_tower
+  raw_volume_path:
+    description: Base Unity Catalog Volume path for landing data
+    default: /Volumes/sc_control_tower/raw_landing
+  warehouse_id:
+    description: SQL Warehouse ID for executing Unity Catalog and Control DDL tasks
+    default: "928057506549161"
+
+resources:
+  jobs:
+    supply_chain_control_setup:
+      name: "[${bundle.target}] Control Plane & Unity Catalog Setup"
+      tasks:
+        - task_key: setup_unity_catalog
+          sql_task:
+            file:
+              path: ./src/sql/00_unity_catalog_setup.sql
+            warehouse_id: ${var.warehouse_id}
+        - task_key: setup_control_tables
+          depends_on:
+            - task_key: setup_unity_catalog
+          sql_task:
+            file:
+              path: ./src/sql/01_control_tables_setup.sql
+            warehouse_id: ${var.warehouse_id}
+
+targets:
+  free_edition:
+    mode: development
+    default: true
+    variables:
+      warehouse_id: "928057506549161"
+
+  azure_prod:
+    mode: production
+    variables:
+      catalog: sc_control_tower_prod
+      raw_volume_path: /Volumes/sc_control_tower_prod/raw_landing
+      warehouse_id: "REPLACE_WITH_AZURE_SQL_WAREHOUSE_ID"
