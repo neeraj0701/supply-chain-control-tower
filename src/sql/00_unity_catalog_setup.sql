@@ -4,10 +4,10 @@
 -- Compatible with Databricks Free Edition & Azure Databricks Unity Catalog.
 -- =============================================================================
 
-CREATE CATALOG IF NOT EXISTS sc_control_tower
+CREATE CATALOG IF NOT EXISTS IDENTIFIER(:catalog)
 COMMENT 'Supply Chain & Retail Operations Control Tower Data + AI Product';
 
-USE CATALOG sc_control_tower;
+USE CATALOG IDENTIFIER(:catalog);
 
 -- Medallion + ML schemas
 CREATE SCHEMA IF NOT EXISTS raw_landing COMMENT 'Raw landing volumes for 3-source ingestion';

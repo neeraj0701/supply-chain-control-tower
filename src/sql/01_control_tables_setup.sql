@@ -5,7 +5,7 @@
 -- Compatible with Databricks Free Edition & Azure Databricks Unity Catalog.
 -- =============================================================================
 
-USE CATALOG sc_control_tower;
+USE CATALOG IDENTIFIER(:catalog);
 
 -- =============================================================================
 -- CONFIG TABLE 1: control.pipeline_datasets (Synced from config/datasets.json)

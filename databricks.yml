@@ -4,13 +4,13 @@ bundle:
 variables:
   catalog:
     description: Target Unity Catalog name
-    default: sc_control_tower
+    default: dev_sc_control_tower
   raw_volume_path:
     description: Base Unity Catalog Volume path for landing data
-    default: /Volumes/sc_control_tower/raw_landing
+    default: /Volumes/dev_sc_control_tower/raw_landing
   warehouse_id:
     description: SQL Warehouse ID for executing Unity Catalog and Control DDL tasks
-    default: "928057506549161"
+    default: "8764c2296605263b"
 
 resources:
   jobs:
@@ -22,6 +22,8 @@ resources:
             file:
               path: ./src/sql/00_unity_catalog_setup.sql
             warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
         - task_key: setup_control_tables
           depends_on:
             - task_key: setup_unity_catalog
@@ -29,17 +31,30 @@ resources:
             file:
               path: ./src/sql/01_control_tables_setup.sql
             warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
 
 targets:
-  free_edition:
+  dev:
     mode: development
     default: true
     variables:
-      warehouse_id: "928057506549161"
+      catalog: dev_sc_control_tower
+      raw_volume_path: /Volumes/dev_sc_control_tower/raw_landing
+      warehouse_id: "8764c2296605263b"
 
-  azure_prod:
-    mode: production
+  tst:
+    mode: development
     variables:
-      catalog: sc_control_tower_prod
-      raw_volume_path: /Volumes/sc_control_tower_prod/raw_landing
-      warehouse_id: "REPLACE_WITH_AZURE_SQL_WAREHOUSE_ID"
+      catalog: tst_sc_control_tower
+      raw_volume_path: /Volumes/tst_sc_control_tower/raw_landing
+      warehouse_id: "8764c2296605263b"
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: sc_control_tower
+      raw_volume_path: /Volumes/sc_control_tower/raw_landing
+      warehouse_id: "8764c2296605263b"
