@@ -1,0 +1,39 @@
+name: CI - Validate Configs, Code, SQL, Notebooks & Bundle
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - tst
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight SQL parser (sqlglot)
+        run: pip install --quiet sqlglot
+
+      - name: Validate config/*.json, Python, .ipynb notebooks & SQL scripts
+        run: python tests/validate_repo.py --require-sqlglot
+
+      - uses: databricks/setup-cli@main
+
+      - name: Validate Databricks Asset Bundle
+        run: |
+          case "${{ github.base_ref }}" in
+            main) TARGET="prod" ;;
+            tst)  TARGET="tst" ;;
+            *)    TARGET="dev" ;;
+          esac
+          echo "Validating DABs target: $TARGET"
+          databricks bundle validate -t "$TARGET"
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
