@@ -1,0 +1,104 @@
+name: CD - Deploy & Promote (dev -> tst -> prod)
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Manual single-environment deploy override
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - tst
+          - prod
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Triggered on merge to 'dev': deploy dev -> merge dev->tst -> manual deploy tst -> merge tst->main -> manual deploy prod
+  # ---------------------------------------------------------------------------
+  deploy_dev:
+    if: github.event_name == 'push' || inputs.target == 'dev'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Deploy Bundle to Dev (dev_sc_control_tower)
+        run: databricks bundle deploy -t dev
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+  promote_to_tst:
+    if: github.event_name == 'push' && success()
+    needs: deploy_dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Auto-merge dev -> tst
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin dev tst
+          git checkout tst
+          git merge --no-ff origin/dev -m "chore(cd): auto-promote dev to tst"
+          git push origin tst
+
+  deploy_tst:
+    if: always() && ((github.event_name == 'push' && needs.promote_to_tst.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.target == 'tst'))
+    needs: [promote_to_tst]
+    runs-on: ubuntu-latest
+    environment: tst
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tst
+      - uses: databricks/setup-cli@main
+      - name: Deploy Bundle to Test (tst_sc_control_tower)
+        run: databricks bundle deploy -t tst
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+  promote_to_prod:
+    if: github.event_name == 'push' && success()
+    needs: deploy_tst
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Auto-merge tst -> main (prod)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin tst main
+          git checkout main
+          git merge --no-ff origin/tst -m "chore(cd): auto-promote tst to main"
+          git push origin main
+
+  deploy_prod:
+    if: always() && ((github.event_name == 'push' && needs.promote_to_prod.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.target == 'prod'))
+    needs: [promote_to_prod]
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: databricks/setup-cli@main
+      - name: Deploy Bundle to Prod (sc_control_tower)
+        run: databricks bundle deploy -t prod
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}

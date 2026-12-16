@@ -1,0 +1,299 @@
+[
+  {
+    "dataset_id": "erp_suppliers",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_suppliers",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_suppliers",
+    "silver_table": "silver.silver_suppliers",
+    "quarantine_table": "silver.silver_suppliers_quarantine",
+    "load_type": "SCD2",
+    "primary_keys": ["supplier_id"],
+    "sequence_by_col": "updated_at"
+  },
+  {
+    "dataset_id": "erp_locations",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_locations",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_locations",
+    "silver_table": "silver.silver_locations",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["location_id"],
+    "sequence_by_col": "ingested_at"
+  },
+  {
+    "dataset_id": "erp_products_skus",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_products_skus",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_products_skus",
+    "silver_table": "silver.silver_products_skus",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["sku_id"],
+    "sequence_by_col": "ingested_at"
+  },
+  {
+    "dataset_id": "erp_carriers",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_carriers",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_carriers",
+    "silver_table": "silver.silver_carriers",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["carrier_id"],
+    "sequence_by_col": "ingested_at"
+  },
+  {
+    "dataset_id": "erp_supplier_skus",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_supplier_skus",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_supplier_skus",
+    "silver_table": "silver.silver_supplier_skus",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["sourcing_id"],
+    "sequence_by_col": "ingested_at"
+  },
+  {
+    "dataset_id": "erp_purchase_orders",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_purchase_orders",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_purchase_orders",
+    "silver_table": "silver.silver_purchase_orders",
+    "quarantine_table": "silver.silver_purchase_orders_quarantine",
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["po_id"],
+    "sequence_by_col": "created_ts"
+  },
+  {
+    "dataset_id": "erp_purchase_order_lines",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_purchase_order_lines",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_purchase_order_lines",
+    "silver_table": "silver.silver_purchase_order_lines",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["po_line_id"],
+    "sequence_by_col": "ingested_at"
+  },
+  {
+    "dataset_id": "erp_shipments",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_shipments",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_shipments",
+    "silver_table": "silver.silver_shipments",
+    "quarantine_table": "silver.silver_shipments_quarantine",
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["shipment_id"],
+    "sequence_by_col": "shipped_ts"
+  },
+  {
+    "dataset_id": "erp_goods_receipts",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_goods_receipts",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_goods_receipts",
+    "silver_table": "silver.silver_goods_receipts",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["grn_id"],
+    "sequence_by_col": "received_ts"
+  },
+  {
+    "dataset_id": "erp_store_inventory_snapshots",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_store_inventory_snapshots",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_store_inventory",
+    "silver_table": "silver.silver_store_inventory",
+    "quarantine_table": null,
+    "load_type": "APPEND_ONLY",
+    "primary_keys": ["snapshot_date", "location_id", "sku_id"],
+    "sequence_by_col": "snapshot_date"
+  },
+  {
+    "dataset_id": "erp_transfer_orders",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_transfer_orders",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_transfer_orders",
+    "silver_table": "silver.silver_transfer_orders",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["transfer_id"],
+    "sequence_by_col": "created_ts"
+  },
+  {
+    "dataset_id": "erp_customers",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_customers",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_customers",
+    "silver_table": "silver.silver_customers",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["customer_id"],
+    "sequence_by_col": "signup_date"
+  },
+  {
+    "dataset_id": "erp_customer_orders",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_customer_orders",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_customer_orders",
+    "silver_table": "silver.silver_customer_orders",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["customer_order_id"],
+    "sequence_by_col": "order_ts"
+  },
+  {
+    "dataset_id": "erp_customer_order_lines",
+    "is_active": true,
+    "source_system": "ERP",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_customer_order_lines",
+    "source_format": "parquet",
+    "path_glob_filter": null,
+    "reader_options": {
+      "cloudFiles.schemaEvolutionMode": "addNewColumns",
+      "cloudFiles.rescuedDataColumn": "_rescued_data"
+    },
+    "bronze_table": "bronze.bronze_erp_customer_order_lines",
+    "silver_table": "silver.silver_customer_order_lines",
+    "quarantine_table": null,
+    "load_type": "DEDUP_MERGE",
+    "primary_keys": ["order_line_id"],
+    "sequence_by_col": "ingested_at"
+  },
+  {
+    "dataset_id": "telemetry_stream",
+    "is_active": true,
+    "source_system": "IOT_STREAM",
+    "landing_path": "/Volumes/{catalog}/raw_landing/telemetry_stream",
+    "source_format": "text",
+    "path_glob_filter": "*.json",
+    "reader_options": {},
+    "bronze_table": "bronze.bronze_telemetry_raw",
+    "silver_table": "silver.silver_telemetry_events",
+    "quarantine_table": "silver.silver_telemetry_quarantine",
+    "load_type": "STREAM_APPEND",
+    "primary_keys": ["event_id"],
+    "sequence_by_col": "event_ts"
+  },
+  {
+    "dataset_id": "pos_events_stream",
+    "is_active": true,
+    "source_system": "POS_STREAM",
+    "landing_path": "/Volumes/{catalog}/raw_landing/pos_events_stream",
+    "source_format": "text",
+    "path_glob_filter": "*.json",
+    "reader_options": {},
+    "bronze_table": "bronze.bronze_pos_events_raw",
+    "silver_table": "silver.silver_pos_events",
+    "quarantine_table": "silver.silver_pos_events_quarantine",
+    "load_type": "STREAM_APPEND",
+    "primary_keys": ["event_id"],
+    "sequence_by_col": "event_ts"
+  },
+  {
+    "dataset_id": "documents",
+    "is_active": true,
+    "source_system": "UNSTRUCTURED_DOCS",
+    "landing_path": "/Volumes/{catalog}/raw_landing/documents",
+    "source_format": "binaryFile",
+    "path_glob_filter": "*.pdf",
+    "reader_options": {},
+    "bronze_table": "bronze.bronze_parsed_documents",
+    "silver_table": "silver.silver_document_intelligence",
+    "quarantine_table": null,
+    "load_type": "PDF_AI_PARSE",
+    "primary_keys": ["doc_id"],
+    "sequence_by_col": "doc_modified_at"
+  }
+]
