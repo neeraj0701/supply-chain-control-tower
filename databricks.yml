@@ -15,7 +15,7 @@ variables:
 resources:
   jobs:
     supply_chain_control_setup:
-      name: "[${bundle.target}] Control Plane & Unity Catalog Setup"
+      name: "Control Plane & Unity Catalog Setup"
       tasks:
         - task_key: setup_unity_catalog
           sql_task:
@@ -51,15 +51,19 @@ targets:
       warehouse_id: "8764c2296605263b"
 
   dev:
-    mode: development
+    mode: production
     default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: dev_sc_control_tower
       raw_volume_path: /Volumes/dev_sc_control_tower/raw_landing
       warehouse_id: "8764c2296605263b"
 
   tst:
-    mode: development
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: tst_sc_control_tower
       raw_volume_path: /Volumes/tst_sc_control_tower/raw_landing

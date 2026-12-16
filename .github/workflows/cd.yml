@@ -1,0 +1,53 @@
+name: CD - Deploy Databricks Bundle
+
+on:
+  push:
+    branches:
+      - dev
+      - tst
+      - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target environment to deploy
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - tst
+          - prod
+
+jobs:
+  resolve_target:
+    runs-on: ubuntu-latest
+    outputs:
+      target: ${{ steps.set_target.outputs.target }}
+    steps:
+      - id: set_target
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET="${{ inputs.target }}"
+          elif [ "${{ github.ref_name }}" = "main" ]; then
+            TARGET="prod"
+          elif [ "${{ github.ref_name }}" = "tst" ]; then
+            TARGET="tst"
+          else
+            TARGET="dev"
+          fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: resolve_target
+    runs-on: ubuntu-latest
+    environment: ${{ needs.resolve_target.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: databricks/setup-cli@main
+
+      - name: Deploy Databricks Asset Bundle (${{ needs.resolve_target.outputs.target }})
+        run: databricks bundle deploy -t "${{ needs.resolve_target.outputs.target }}"
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
