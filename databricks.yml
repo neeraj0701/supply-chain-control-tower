@@ -11,11 +11,14 @@ variables:
   warehouse_id:
     description: SQL Warehouse ID for executing Unity Catalog and Control DDL tasks
     default: "8764c2296605263b"
+  job_prefix:
+    description: Environment prefix for Databricks Job names
+    default: ""
 
 resources:
   jobs:
     supply_chain_control_setup:
-      name: "Control Plane & Unity Catalog Setup"
+      name: "${var.job_prefix}Control Plane & Unity Catalog Setup"
       tasks:
         - task_key: setup_unity_catalog
           sql_task:
@@ -59,6 +62,7 @@ targets:
       catalog: dev_sc_control_tower
       raw_volume_path: /Volumes/dev_sc_control_tower/raw_landing
       warehouse_id: "8764c2296605263b"
+      job_prefix: "[dev] "
 
   tst:
     mode: production
@@ -68,6 +72,7 @@ targets:
       catalog: tst_sc_control_tower
       raw_volume_path: /Volumes/tst_sc_control_tower/raw_landing
       warehouse_id: "8764c2296605263b"
+      job_prefix: "[tst] "
 
   prod:
     mode: production
