@@ -3,7 +3,7 @@
     "dataset_id": "erp_suppliers",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_suppliers",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_suppliers",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -21,7 +21,7 @@
     "dataset_id": "erp_locations",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_locations",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_locations",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -39,7 +39,7 @@
     "dataset_id": "erp_products_skus",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_products_skus",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_products_skus",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -57,7 +57,7 @@
     "dataset_id": "erp_carriers",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_carriers",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_carriers",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -75,7 +75,7 @@
     "dataset_id": "erp_supplier_skus",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_supplier_skus",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_supplier_skus",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -93,7 +93,7 @@
     "dataset_id": "erp_purchase_orders",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_purchase_orders",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_purchase_orders",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -111,7 +111,7 @@
     "dataset_id": "erp_purchase_order_lines",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_purchase_order_lines",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_purchase_order_lines",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -129,7 +129,7 @@
     "dataset_id": "erp_shipments",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_shipments",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_shipments",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -147,7 +147,7 @@
     "dataset_id": "erp_goods_receipts",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_goods_receipts",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_goods_receipts",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -165,7 +165,7 @@
     "dataset_id": "erp_store_inventory_snapshots",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_store_inventory_snapshots",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_store_inventory_snapshots",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -183,7 +183,7 @@
     "dataset_id": "erp_transfer_orders",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_transfer_orders",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_transfer_orders",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -201,7 +201,7 @@
     "dataset_id": "erp_customers",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_customers",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_customers",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -219,7 +219,7 @@
     "dataset_id": "erp_customer_orders",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_customer_orders",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_customer_orders",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -237,7 +237,7 @@
     "dataset_id": "erp_customer_order_lines",
     "is_active": true,
     "source_system": "ERP",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/erp_extracts/erp_customer_order_lines",
+    "landing_path": "/Volumes/{catalog}/raw_landing/erp_extracts/erp_customer_order_lines",
     "source_format": "parquet",
     "path_glob_filter": null,
     "reader_options": {
@@ -255,7 +255,7 @@
     "dataset_id": "telemetry_stream",
     "is_active": true,
     "source_system": "IOT_STREAM",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/telemetry_stream",
+    "landing_path": "/Volumes/{catalog}/raw_landing/telemetry_stream",
     "source_format": "text",
     "path_glob_filter": "*.json",
     "reader_options": {},
@@ -270,7 +270,7 @@
     "dataset_id": "pos_events_stream",
     "is_active": true,
     "source_system": "POS_STREAM",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/pos_events_stream",
+    "landing_path": "/Volumes/{catalog}/raw_landing/pos_events_stream",
     "source_format": "text",
     "path_glob_filter": "*.json",
     "reader_options": {},
@@ -285,7 +285,7 @@
     "dataset_id": "documents",
     "is_active": true,
     "source_system": "UNSTRUCTURED_DOCS",
-    "landing_path": "/Volumes/sc_control_tower/raw_landing/documents",
+    "landing_path": "/Volumes/{catalog}/raw_landing/documents",
     "source_format": "binaryFile",
     "path_glob_filter": "*.pdf",
     "reader_options": {},

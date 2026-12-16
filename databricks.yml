@@ -33,8 +33,23 @@ resources:
             warehouse_id: ${var.warehouse_id}
             parameters:
               catalog: ${var.catalog}
+        - task_key: sync_control_metadata
+          depends_on:
+            - task_key: setup_control_tables
+          notebook_task:
+            notebook_path: ./src/pipelines/lakeflow_control_pipeline.py
+            base_parameters:
+              catalog: ${var.catalog}
+              auto_evolve: "true"
 
 targets:
+  feature:
+    mode: development
+    variables:
+      catalog: dev_sc_control_tower
+      raw_volume_path: /Volumes/dev_sc_control_tower/raw_landing
+      warehouse_id: "8764c2296605263b"
+
   dev:
     mode: development
     default: true
