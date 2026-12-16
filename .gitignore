@@ -1,0 +1,19 @@
+# Databricks Asset Bundle local state & auth cache
+.databricks/
+
+# Python virtual environments & test/build caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets & IDE artifacts
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
