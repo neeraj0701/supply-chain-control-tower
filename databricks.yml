@@ -1,6 +1,9 @@
 bundle:
   name: supply-chain-control-tower
 
+include:
+  - resources/*.yml
+
 variables:
   catalog:
     description: Target Unity Catalog name
@@ -14,36 +17,6 @@ variables:
   job_prefix:
     description: Environment prefix for Databricks Job names
     default: ""
-
-resources:
-  jobs:
-    supply_chain_control_setup:
-      name: "${var.job_prefix}Control Plane & Unity Catalog Setup"
-      tasks:
-        - task_key: setup_unity_catalog
-          sql_task:
-            file:
-              path: ./src/sql/00_unity_catalog_setup.sql
-            warehouse_id: ${var.warehouse_id}
-            parameters:
-              catalog: ${var.catalog}
-        - task_key: setup_control_tables
-          depends_on:
-            - task_key: setup_unity_catalog
-          sql_task:
-            file:
-              path: ./src/sql/01_control_tables_setup.sql
-            warehouse_id: ${var.warehouse_id}
-            parameters:
-              catalog: ${var.catalog}
-        - task_key: sync_control_metadata
-          depends_on:
-            - task_key: setup_control_tables
-          notebook_task:
-            notebook_path: ./src/pipelines/lakeflow_control_pipeline.py
-            base_parameters:
-              catalog: ${var.catalog}
-              auto_evolve: "true"
 
 targets:
   feature:
