@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
 SQL_DIR = ROOT / "src" / "sql"
 
-VALID_LOAD_TYPES = {"MERGE", "STREAM_APPEND", "AI_PARSE"}
+VALID_LOAD_TYPES = {"MERGE", "STREAM_APPEND", "PDF_TEXT"}
 VALID_FORMATS = {"parquet", "text", "binaryFile"}
 VALID_ACTIONS = {"WARN", "DROP", "QUARANTINE", "FAIL"}
 SKIP_DIRS = {".git", ".databricks", ".venv", "venv", "__pycache__"}
@@ -103,10 +103,11 @@ def validate_configs() -> None:
 
 
 def validate_python() -> None:
-    for folder in (ROOT / "src", ROOT / "tests"):
+    folders = [f for f in (ROOT / "src", ROOT / "tests", ROOT / "scripts") if f.exists()]
+    for folder in folders:
         ok = compileall.compile_dir(str(folder), quiet=1)
         assert ok, f"Python syntax check failed under {folder}"
-    print("[OK] Validated all .py files in src/ and tests/")
+    print("[OK] Validated all .py files in src/, tests/, and scripts/")
 
 
 def validate_ipynb() -> None:
