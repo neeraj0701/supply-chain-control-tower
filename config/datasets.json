@@ -326,7 +326,7 @@
     "bronze_table": "bronze.bronze_parsed_documents",
     "silver_table": "silver.silver_document_intelligence",
     "quarantine_table": null,
-    "load_type": "AI_PARSE",
+    "load_type": "PDF_TEXT",
     "primary_keys": [
       "doc_id"
     ],
