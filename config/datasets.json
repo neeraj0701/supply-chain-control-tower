@@ -13,8 +13,10 @@
     "bronze_table": "bronze.bronze_erp_suppliers",
     "silver_table": "silver.silver_suppliers",
     "quarantine_table": "silver.silver_suppliers_quarantine",
-    "load_type": "SCD2",
-    "primary_keys": ["supplier_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "supplier_id"
+    ],
     "sequence_by_col": "updated_at"
   },
   {
@@ -31,8 +33,10 @@
     "bronze_table": "bronze.bronze_erp_locations",
     "silver_table": "silver.silver_locations",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["location_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "location_id"
+    ],
     "sequence_by_col": "ingested_at"
   },
   {
@@ -49,8 +53,10 @@
     "bronze_table": "bronze.bronze_erp_products_skus",
     "silver_table": "silver.silver_products_skus",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["sku_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "sku_id"
+    ],
     "sequence_by_col": "ingested_at"
   },
   {
@@ -67,8 +73,10 @@
     "bronze_table": "bronze.bronze_erp_carriers",
     "silver_table": "silver.silver_carriers",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["carrier_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "carrier_id"
+    ],
     "sequence_by_col": "ingested_at"
   },
   {
@@ -85,8 +93,10 @@
     "bronze_table": "bronze.bronze_erp_supplier_skus",
     "silver_table": "silver.silver_supplier_skus",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["sourcing_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "sourcing_id"
+    ],
     "sequence_by_col": "ingested_at"
   },
   {
@@ -103,8 +113,10 @@
     "bronze_table": "bronze.bronze_erp_purchase_orders",
     "silver_table": "silver.silver_purchase_orders",
     "quarantine_table": "silver.silver_purchase_orders_quarantine",
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["po_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "po_id"
+    ],
     "sequence_by_col": "created_ts"
   },
   {
@@ -121,8 +133,10 @@
     "bronze_table": "bronze.bronze_erp_purchase_order_lines",
     "silver_table": "silver.silver_purchase_order_lines",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["po_line_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "po_line_id"
+    ],
     "sequence_by_col": "ingested_at"
   },
   {
@@ -139,8 +153,10 @@
     "bronze_table": "bronze.bronze_erp_shipments",
     "silver_table": "silver.silver_shipments",
     "quarantine_table": "silver.silver_shipments_quarantine",
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["shipment_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "shipment_id"
+    ],
     "sequence_by_col": "shipped_ts"
   },
   {
@@ -157,8 +173,10 @@
     "bronze_table": "bronze.bronze_erp_goods_receipts",
     "silver_table": "silver.silver_goods_receipts",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["grn_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "grn_id"
+    ],
     "sequence_by_col": "received_ts"
   },
   {
@@ -175,8 +193,12 @@
     "bronze_table": "bronze.bronze_erp_store_inventory",
     "silver_table": "silver.silver_store_inventory",
     "quarantine_table": null,
-    "load_type": "APPEND_ONLY",
-    "primary_keys": ["snapshot_date", "location_id", "sku_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "snapshot_date",
+      "location_id",
+      "sku_id"
+    ],
     "sequence_by_col": "snapshot_date"
   },
   {
@@ -193,8 +215,10 @@
     "bronze_table": "bronze.bronze_erp_transfer_orders",
     "silver_table": "silver.silver_transfer_orders",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["transfer_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "transfer_id"
+    ],
     "sequence_by_col": "created_ts"
   },
   {
@@ -211,8 +235,10 @@
     "bronze_table": "bronze.bronze_erp_customers",
     "silver_table": "silver.silver_customers",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["customer_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "customer_id"
+    ],
     "sequence_by_col": "signup_date"
   },
   {
@@ -229,8 +255,10 @@
     "bronze_table": "bronze.bronze_erp_customer_orders",
     "silver_table": "silver.silver_customer_orders",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["customer_order_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "customer_order_id"
+    ],
     "sequence_by_col": "order_ts"
   },
   {
@@ -247,8 +275,10 @@
     "bronze_table": "bronze.bronze_erp_customer_order_lines",
     "silver_table": "silver.silver_customer_order_lines",
     "quarantine_table": null,
-    "load_type": "DEDUP_MERGE",
-    "primary_keys": ["order_line_id"],
+    "load_type": "MERGE",
+    "primary_keys": [
+      "order_line_id"
+    ],
     "sequence_by_col": "ingested_at"
   },
   {
@@ -263,7 +293,9 @@
     "silver_table": "silver.silver_telemetry_events",
     "quarantine_table": "silver.silver_telemetry_quarantine",
     "load_type": "STREAM_APPEND",
-    "primary_keys": ["event_id"],
+    "primary_keys": [
+      "event_id"
+    ],
     "sequence_by_col": "event_ts"
   },
   {
@@ -278,7 +310,9 @@
     "silver_table": "silver.silver_pos_events",
     "quarantine_table": "silver.silver_pos_events_quarantine",
     "load_type": "STREAM_APPEND",
-    "primary_keys": ["event_id"],
+    "primary_keys": [
+      "event_id"
+    ],
     "sequence_by_col": "event_ts"
   },
   {
@@ -292,8 +326,10 @@
     "bronze_table": "bronze.bronze_parsed_documents",
     "silver_table": "silver.silver_document_intelligence",
     "quarantine_table": null,
-    "load_type": "PDF_AI_PARSE",
-    "primary_keys": ["doc_id"],
+    "load_type": "AI_PARSE",
+    "primary_keys": [
+      "doc_id"
+    ],
     "sequence_by_col": "doc_modified_at"
   }
 ]

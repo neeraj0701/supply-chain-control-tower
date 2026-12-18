@@ -1,5 +1,6 @@
 # Databricks Asset Bundle local state & auth cache
 .databricks/
+src/sql/source_exploration.sql
 
 # Python virtual environments & test/build caches
 .venv/

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
 SQL_DIR = ROOT / "src" / "sql"
 
-VALID_LOAD_TYPES = {"DEDUP_MERGE", "SCD2", "APPEND_ONLY", "STREAM_APPEND", "PDF_AI_PARSE"}
+VALID_LOAD_TYPES = {"MERGE", "STREAM_APPEND", "AI_PARSE"}
 VALID_FORMATS = {"parquet", "text", "binaryFile"}
 VALID_ACTIONS = {"WARN", "DROP", "QUARANTINE", "FAIL"}
 SKIP_DIRS = {".git", ".databricks", ".venv", "venv", "__pycache__"}
@@ -76,6 +76,9 @@ def validate_configs() -> None:
     for ds in datasets:
         did = ds["dataset_id"]
         assert ds["load_type"] in VALID_LOAD_TYPES, f"{did}: invalid load_type {ds['load_type']}"
+        if ds["load_type"] == "MERGE":
+            assert ds.get("primary_keys"), f"{did}: MERGE requires non-empty primary_keys"
+            assert ds.get("sequence_by_col"), f"{did}: MERGE requires sequence_by_col"
         if ds.get("source_format") is not None:
             assert ds["source_format"] in VALID_FORMATS, f"{did}: invalid source_format {ds['source_format']}"
         if ds.get("landing_path") is not None:
