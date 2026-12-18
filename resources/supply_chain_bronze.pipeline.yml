@@ -1,0 +1,19 @@
+resources:
+  pipelines:
+    supply_chain_bronze:
+      name: "${var.job_prefix}Supply Chain Bronze Pipeline"
+      catalog: ${var.catalog}
+      schema: bronze
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      root_path: "../src/pipelines/Supply Chain Bronze Pipeline"
+      libraries:
+        - glob:
+            include: "../src/pipelines/Supply Chain Bronze Pipeline/bronze/**"
+      configuration:
+        sc.catalog: ${var.catalog}
+      environment:
+        dependencies:
+          - pypdf==5.1.0
