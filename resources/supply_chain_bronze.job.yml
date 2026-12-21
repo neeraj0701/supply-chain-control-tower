@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    neerajraopotlapalli_Supply_Chain_Bronze_Ingestion:
+      name: "${var.job_prefix}Supply Chain Bronze Ingestion"
+      tasks:
+        - task_key: run_bronze_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.supply_chain_bronze.id}
+            full_refresh: false
+        - task_key: log_bronze_run
+          depends_on:
+            - task_key: run_bronze_pipeline
+          run_if: ALL_DONE
+          sql_task:
+            file:
+              path: ../src/sql/02_log_pipeline_audit.sql
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
+              pipeline_id: ${resources.pipelines.supply_chain_bronze.id}
+              layer: BRONZE
+              target_schema: bronze
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/neerajraopotlapalli@gmail.com
