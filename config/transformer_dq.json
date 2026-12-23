@@ -3,7 +3,7 @@
     "transformations": {
       "json_extract_paths": {},
       "cast_columns": {
-        "updated_at": "timestamp"
+        "updated_at": "try_timestamp"
       },
       "derived_columns": {},
       "select_exclude_cols": ["_rescued_data"],
@@ -147,8 +147,8 @@
     "transformations": {
       "json_extract_paths": {},
       "cast_columns": {
-        "created_ts": "timestamp",
-        "promised_delivery_ts": "timestamp"
+        "created_ts": "try_timestamp",
+        "promised_delivery_ts": "try_timestamp"
       },
       "derived_columns": {
         "promised_lead_days": "ROUND(TIMESTAMPDIFF(HOUR, created_ts, promised_delivery_ts) / 24.0, 1)"
@@ -208,8 +208,8 @@
     "transformations": {
       "json_extract_paths": {},
       "cast_columns": {
-        "shipped_ts": "timestamp",
-        "eta_ts": "timestamp",
+        "shipped_ts": "try_timestamp",
+        "eta_ts": "try_timestamp",
         "actual_arrival_ts": "try_timestamp"
       },
       "derived_columns": {},
@@ -240,7 +240,7 @@
     "transformations": {
       "json_extract_paths": {},
       "cast_columns": {
-        "received_ts": "timestamp"
+        "received_ts": "try_timestamp"
       },
       "derived_columns": {
         "total_inspected_qty": "accepted_qty + damaged_rejected_qty + shortage_qty"
@@ -272,7 +272,7 @@
     "transformations": {
       "json_extract_paths": {},
       "cast_columns": {
-        "snapshot_date": "date"
+        "snapshot_date": "try_date"
       },
       "derived_columns": {
         "atp_days_of_cover": "ROUND(available_to_promise_qty / GREATEST(daily_demand_avg, 1), 2)"
@@ -334,13 +334,14 @@
     "transformations": {
       "json_extract_paths": {},
       "cast_columns": {
-        "signup_date": "date"
+        "signup_date": "try_date"
       },
       "derived_columns": {},
       "select_exclude_cols": ["_rescued_data"],
       "filter_condition": null,
       "pii_columns": {
-        "email": "silver.mask_contact_email"
+        "email": "silver.mask_contact_email",
+        "customer_name": "silver.mask_person_name"
       }
     },
     "qa_rules": [
@@ -366,10 +367,12 @@
     "transformations": {
       "json_extract_paths": {},
       "cast_columns": {
-        "order_ts": "timestamp",
-        "promised_ready_ts": "timestamp"
+        "order_ts": "try_timestamp",
+        "promised_ready_ts": "try_timestamp"
       },
-      "derived_columns": {},
+      "derived_columns": {
+        "is_guest_order": "customer_id IS NULL"
+      },
       "select_exclude_cols": ["_rescued_data"],
       "filter_condition": null,
       "pii_columns": {}
@@ -379,7 +382,7 @@
         "rule_id": "DQ-CORD-001",
         "rule_name": "valid_customer_order_id",
         "layer": "SILVER",
-        "sql_expression": "customer_order_id IS NOT NULL AND customer_id IS NOT NULL",
+        "sql_expression": "customer_order_id IS NOT NULL AND fulfillment_location_id IS NOT NULL",
         "on_violation": "DROP",
         "is_active": true
       },
@@ -415,7 +418,7 @@
         "rule_id": "DQ-COL-002",
         "rule_name": "positive_line_qty",
         "layer": "SILVER",
-        "sql_expression": "qty > 0 AND discount_pct BETWEEN 0 AND 100",
+        "sql_expression": "qty > 0 AND discount_pct BETWEEN 0.0 AND 1.0",
         "on_violation": "WARN",
         "is_active": true
       }
@@ -489,6 +492,14 @@
         "sql_expression": "humidity_pct BETWEEN 0.0 AND 100.0",
         "on_violation": "QUARANTINE",
         "is_active": true
+      },
+      {
+        "rule_id": "DQ-TEL-006",
+        "rule_name": "valid_event_ts",
+        "layer": "SILVER",
+        "sql_expression": "event_ts IS NOT NULL",
+        "on_violation": "QUARANTINE",
+        "is_active": true
       }
     ]
   },
@@ -519,7 +530,7 @@
         "rule_id": "DQ-POS-001",
         "rule_name": "valid_pos_event",
         "layer": "SILVER",
-        "sql_expression": "event_id IS NOT NULL AND location_id IS NOT NULL AND sku_id IS NOT NULL",
+        "sql_expression": "event_id IS NOT NULL AND event_ts IS NOT NULL AND location_id IS NOT NULL AND sku_id IS NOT NULL",
         "on_violation": "QUARANTINE",
         "is_active": true
       },
@@ -538,12 +549,24 @@
       "json_extract_paths": {},
       "cast_columns": {},
       "derived_columns": {
-        "full_text": "concat_ws('\n', transform(parsed_doc:document:elements::array<variant>, e -> e:content::string))",
+        "content_clean": "TRIM(regexp_replace(content, '\\\\s+', ' '))",
         "doc_type": "CASE WHEN doc_id LIKE 'supplier_sla_%' THEN 'SUPPLIER_SLA' WHEN doc_id LIKE 'bol_inspection_%' THEN 'BOL_INSPECTION' WHEN doc_id LIKE 'sop_%' THEN 'OPERATIONS_SOP' ELSE 'OTHER' END",
-        "supplier_id": "CASE WHEN doc_id LIKE 'supplier_sla_%' THEN regexp_extract(doc_id, 'supplier_sla_(SUP-\\\\d+)', 1) END",
-        "shipment_id": "CASE WHEN doc_id LIKE 'bol_inspection_%' THEN regexp_extract(doc_id, 'bol_inspection_(?:\\\\d{4}-\\\\d{2}-\\\\d{2}_)?(SHP-\\\\d+)', 1) END"
+        "supplier_id": "NULLIF(COALESCE(NULLIF(regexp_extract(doc_id, 'supplier_sla_(SUP-\\\\d+)', 1), ''), regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Supplier ID:\\\\s*(SUP-\\\\d+)', 1)), '')",
+        "shipment_id": "NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Shipment:\\\\s*(SHP-\\\\d+)', 1), '')",
+        "po_id": "NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Purchase Order:\\\\s*(PO-\\\\d+)', 1), '')",
+        "carrier_id": "NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Carrier ID:\\\\s*(CAR-[A-Z-]+)', 1), '')",
+        "bol_number": "NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Bill of Lading No:\\\\s*(BOL-\\\\d+)', 1), '')",
+        "inspection_ts": "TRY_TO_TIMESTAMP(NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Inspection Date:\\\\s*(\\\\d{4}-\\\\d{2}-\\\\d{2} \\\\d{2}:\\\\d{2})', 1), ''), 'yyyy-MM-dd HH:mm')",
+        "sla_lead_time_days": "TRY_CAST(NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Standard Contracted Lead Time:\\\\s*(\\\\d+)', 1), '') AS INT)",
+        "sla_max_temp_c": "TRY_CAST(NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Maximum permitted transit temperature:\\\\s*(-?\\\\d+(?:\\\\.\\\\d+)?)\\\\s*C', 1), '') AS DOUBLE)",
+        "sla_max_delay_hours": "TRY_CAST(NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Maximum tolerated delivery grace window:\\\\s*(\\\\d+)\\\\s*hours', 1), '') AS INT)",
+        "sla_late_penalty_pct": "TRY_CAST(NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Late delivery penalty rate:\\\\s*(\\\\d+(?:\\\\.\\\\d+)?)%', 1), '') AS DOUBLE)",
+        "dispatch_port_congestion_idx": "TRY_CAST(NULLIF(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Port Congestion Index at Dispatch:\\\\s*(\\\\d+(?:\\\\.\\\\d+)?)', 1), '') AS DOUBLE)",
+        "dispatch_weather_severity": "NULLIF(UPPER(regexp_extract(TRIM(regexp_replace(content, '\\\\s+', ' ')), 'Weather:\\\\s*([A-Z]+)', 1)), '')",
+        "has_clause_4_3": "content LIKE '%Clause 4.3%'",
+        "word_count": "size(split(TRIM(regexp_replace(content, '\\\\s+', ' ')), ' '))",
+        "char_count": "length(TRIM(regexp_replace(content, '\\\\s+', ' ')))"
       },
-      "ai_extract_fields": ["max_temp_c", "late_penalty_pct", "max_delay_hours"],
       "select_exclude_cols": [],
       "filter_condition": null,
       "pii_columns": {}
@@ -553,7 +576,7 @@
         "rule_id": "DQ-DOC-001",
         "rule_name": "valid_parsed_text",
         "layer": "SILVER",
-        "sql_expression": "full_text IS NOT NULL AND length(full_text) > 20",
+        "sql_expression": "content_clean IS NOT NULL AND length(content_clean) > 20",
         "on_violation": "WARN",
         "is_active": true
       }

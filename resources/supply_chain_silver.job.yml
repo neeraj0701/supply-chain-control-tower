@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    supply_chain_silver_ingestion:
+      name: "${var.job_prefix}Supply Chain Silver Ingestion"
+      tasks:
+        - task_key: run_silver_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.supply_chain_silver.id}
+        - task_key: log_silver_dq_rules
+          depends_on:
+            - task_key: run_silver_pipeline
+          run_if: ALL_DONE
+          sql_task:
+            parameters:
+              catalog: ${var.catalog}
+              pipeline_id: ${resources.pipelines.supply_chain_silver.id}
+              layer: SILVER
+            file:
+              path: ../src/sql/03_log_dq_audit.sql
+            warehouse_id: ${var.warehouse_id}
+        - task_key: log_silver_run
+          depends_on:
+            - task_key: run_silver_pipeline
+          run_if: ALL_DONE
+          sql_task:
+            parameters:
+              catalog: ${var.catalog}
+              pipeline_id: ${resources.pipelines.supply_chain_silver.id}
+              layer: SILVER
+              target_schema: silver
+            file:
+              path: ../src/sql/02_log_pipeline_audit.sql
+            warehouse_id: ${var.warehouse_id}
