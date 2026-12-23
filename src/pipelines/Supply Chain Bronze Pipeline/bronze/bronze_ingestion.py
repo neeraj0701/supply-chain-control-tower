@@ -81,7 +81,7 @@ active_rows = [
     row.asDict(recursive=True)
     for row in (
         spark.read.table(f"{CATALOG}.control.pipeline_datasets")
-        .filter("is_active = true")
+        .filter("is_active = true AND bronze_table IS NOT NULL")
         .collect()
     )
 ]

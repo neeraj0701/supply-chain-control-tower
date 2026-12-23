@@ -43,6 +43,12 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
 
+      - name: Claim dev_sc_control_tower.silver tables for Dev pipeline
+        run: python3 scripts/claim_silver_tables.py --target dev
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
   promote_to_tst:
     if: github.event_name == 'push' && success()
     needs: deploy_dev
