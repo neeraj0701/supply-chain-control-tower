@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    supply_chain_silver:
+      name: "${var.job_prefix}Supply Chain Silver Pipeline"
+      configuration:
+        "sc.catalog": ${var.catalog}
+        "sc.watermark_delay": "2 days"
+      libraries:
+        - glob:
+            include: ../src/pipelines/Supply Chain Silver Pipeline/silver/**
+      catalog: ${var.catalog}
+      channel: CURRENT
+      continuous: false
+      photon: true
+      root_path: ../src/pipelines/Supply Chain Silver Pipeline
+      schema: silver
+      serverless: true
