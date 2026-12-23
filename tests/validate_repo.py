@@ -131,7 +131,7 @@ def validate_ipynb() -> None:
 
 
 def validate_sql() -> None:
-    sql_files = sorted(SQL_DIR.glob("*.sql"))
+    sql_files = sorted(SQL_DIR.rglob("*.sql"))
     assert sql_files, "No SQL files found in src/sql/"
     for sf in sql_files:
         raw = sf.read_text(encoding="utf-8")

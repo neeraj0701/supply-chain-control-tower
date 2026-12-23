@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # Lakeflow Control Metadata Sync Notebook
 # MAGIC Reads `config/datasets.json` and `config/transformer_dq.json`, resolves `{catalog}`,

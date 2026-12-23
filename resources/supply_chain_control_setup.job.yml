@@ -27,3 +27,12 @@ resources:
             base_parameters:
               catalog: ${var.catalog}
               auto_evolve: "true"
+        - task_key: setup_pii_udfs
+          depends_on:
+            - task_key: setup_unity_catalog
+          sql_task:
+            file:
+              path: ../src/common/pii_masking_udfs.sql
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              catalog: ${var.catalog}
