@@ -36,6 +36,7 @@ def register_merge(cfg):
     dp.create_streaming_table(
         name=table_name,
         comment=f"Bronze MERGE table for {cfg['dataset_id']}",
+        table_properties={"delta.enableChangeDataFeed": "true"},
     )
     dp.create_auto_cdc_flow(
         target=table_name,
